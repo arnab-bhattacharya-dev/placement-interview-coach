@@ -1,0 +1,61 @@
+Evaluation run: 20 December 2026 (about 10:45 IST), python evaluate_system.py (3 repeats, 5 s pause)
+
+check_connection.py before the run:
+1) API key found in .env: YES
+2) Reached Google. HTTP status: 200 (200 = key works)
+3) Testing models (stops after 2 working models; 429 = no free quota, 503 = Google busy):
+   gemini-2.5-flash-lite: HTTP 404 in 0.3s
+   gemini-2.5-flash: HTTP 404 in 0.3s
+   gemini-flash-lite-latest: HTTP 200 in 0.5s   <-- WORKS
+   gemini-flash-latest: HTTP 503 in 2.0s
+   gemini-3.5-flash-lite: HTTP 200 in 0.7s   <-- WORKS
+
+evaluate_system.py output:
+[Gemini] using model: gemini-flash-lite-latest
+[1/27] Software Developer good     rep1: score 10 (2.1s)
+[2/27] Software Developer good     rep2: score 10 (1.5s)
+[3/27] Software Developer good     rep3: score 10 (1.4s)
+[4/27] Software Developer average  rep1: score 6 (1.2s)
+[5/27] Software Developer average  rep2: score 6 (1.5s)
+[6/27] Software Developer average  rep3: score 6 (1.2s)
+[7/27] Software Developer poor     rep1: score 1 (1.3s)
+[8/27] Software Developer poor     rep2: score 1 (1.3s)
+[9/27] Software Developer poor     rep3: score 1 (1.3s)
+[10/27] Cloud / DevOps Eng good     rep1: score 10 (1.3s)
+[11/27] Cloud / DevOps Eng good     rep2: score 10 (1.4s)
+[12/27] Cloud / DevOps Eng good     rep3: score 10 (1.3s)
+[13/27] Cloud / DevOps Eng average  rep1: score 7 (1.3s)
+[14/27] Cloud / DevOps Eng average  rep2: score 7 (1.3s)
+[Gemini] gemini-flash-lite-latest: busy/limit (503), trying next model
+[Gemini] gemini-flash-latest: busy/limit (503), trying next model
+[Gemini] using model: gemini-3.5-flash-lite
+[15/27] Cloud / DevOps Eng average  rep3: score 7 (3.0s)
+[16/27] Cloud / DevOps Eng poor     rep1: score 2 (1.3s)
+[17/27] Cloud / DevOps Eng poor     rep2: score 2 (1.2s)
+[18/27] Cloud / DevOps Eng poor     rep3: score 2 (1.1s)
+[19/27] HR / Behavioural r good     rep1: score 8 (1.4s)
+[20/27] HR / Behavioural r good     rep2: score 8 (1.3s)
+[21/27] HR / Behavioural r good     rep3: score 8 (1.4s)
+[22/27] HR / Behavioural r average  rep1: score 3 (1.4s)
+[23/27] HR / Behavioural r average  rep2: score 3 (1.3s)
+[24/27] HR / Behavioural r average  rep3: score 3 (1.4s)
+[25/27] HR / Behavioural r poor     rep1: score 2 (1.3s)
+[26/27] HR / Behavioural r poor     rep2: score 1 (1.2s)
+[Gemini] gemini-3.5-flash-lite: busy/limit (503), trying next model
+[Gemini] using model: gemini-3.1-flash-lite-preview
+[27/27] HR / Behavioural r poor     rep3: score 2 (1.9s)
+
+================ RESULTS FOR THE PAPER ================
+Total evaluation calls              : 27
+Valid structured replies            : 27/27 = 100.0%
+Mean response time (s)              : 1.4
+Mean score, good     answers        : 9.33 / 10
+Mean score, average  answers        : 5.33 / 10
+Mean score, poor     answers        : 1.56 / 10
+Mean score spread (SD) on repeats   : 0.05
+Questions with correct ordering     : 3/3  (good > average > poor)
+Model used                          : gemini-3.1-flash-lite-preview
+Saved: evaluation_results.csv
+
+Note: "Model used" prints the last model only. From the log, calls 1-14 used gemini-flash-lite-latest,
+calls 15-26 gemini-3.5-flash-lite and call 27 gemini-3.1-flash-lite-preview, after HTTP 503 (busy) replies.

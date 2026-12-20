@@ -1,73 +1,116 @@
-# 🎯 Placement Interview Coach (GenAI Project)
+# Placement Interview Coach (GenAI and LLM Project)
 
-A web app that uses a Large Language Model (Google Gemini) to run mock placement interviews.
-The AI asks role-specific questions, scores your answers out of 10, gives feedback, and shows a model answer.
+A web app in which a Large Language Model (Google Gemini) runs mock campus-placement interviews.
+Pick a role and level, answer one question at a time, and get a score out of 10, what went well,
+what to improve and a model answer. End the session to see your average score.
 
-**Free to use:** runs on the Google Gemini API **free tier** (no credit card needed).
+**Author:** Arnab Bhattacharya (USN SCA25MCA091), MCA, School of Computer Applications, Dayananda Sagar University, Bengaluru
+**Course:** GenAI and Large Language Models, December 2026
 
-**Developed by:** Arnab – MCA, School of Computer Applications, Dayananda Sagar University
+| Deliverable | Where |
+|---|---|
+| Source code | this repository |
+| Research paper | [docs/Research_Paper.pdf](docs/Research_Paper.pdf) |
+| Project report | [docs/Project_Report.pdf](docs/Project_Report.pdf) |
+| Architecture | [docs/architecture.md](docs/architecture.md) |
+| API reference | [docs/api.md](docs/api.md) |
+| Evaluation method | [docs/evaluation.md](docs/evaluation.md) |
+| Demo video | YouTube link: _add after upload_ |
 
-## Problem & societal value
-Many students do not have access to mock interviews or coaching. This app gives free, repeatable interview practice.
+## Problem
+Many students preparing for placements cannot get mock interviews or one-to-one coaching.
+General chatbots can ask questions, but they give free-form text with no fixed score, no session flow and no summary.
+This app gives free, repeatable, role-specific practice with structured feedback.
 
-## GenAI concepts used
-- Role prompting (AI acts as a placement interviewer)
-- Structured JSON output (`responseMimeType: application/json`) parsed into the UI
-- Context management (previous questions passed back to avoid repeats)
-- LLM-as-a-judge evaluation and feedback
-- Robust API handling: automatic model fallback, short timeouts, temporary exclusion of failing models
+## Features
+- Six target roles: Software Developer, Cloud / DevOps Engineer, Data Analyst, ML Engineer, Cyber Security Analyst, HR / Behavioural round
+- Two levels: Fresher and Intermediate
+- One question at a time; earlier questions are sent back so they are not repeated
+- Score 0 to 10 with a progress bar, strengths, improvements and a 3 to 5 sentence model answer
+- Skip a question, or end the session to see the average and per-question scores
+- Clear error messages and a connection checker
+- Light and dark theme, works on mobile widths
+- No database: nothing you type is stored by the app
+
+## GenAI techniques used
+- **Role prompting:** a system instruction makes the model a fair, specific campus-placement interviewer
+- **Structured output:** the prompt declares the exact JSON shape, and `responseMimeType: application/json` makes Gemini return JSON
+- **Context management:** the list of asked questions goes into each question prompt
+- **LLM-as-a-judge:** the model scores the answer and explains the score
+- **Reliable API use:** runtime model discovery, last-working-model first, automatic fallback with cool-down periods (see [docs/architecture.md](docs/architecture.md))
+
+![Architecture](docs/images/fig1_architecture.png)
 
 ## Tech stack
-Python, Flask, Google Gemini API (REST), HTML/CSS/JavaScript
+Python 3, Flask, requests, python-dotenv, truststore, Google Gemini API (REST, Flash and Flash-Lite models), HTML, CSS, JavaScript.
 
-## How to run (VS Code or Antigravity)
-1. Get a **free API key** (no card): https://aistudio.google.com/apikey -> *Create API key*.
-2. Open this folder in VS Code / Antigravity. In the terminal:
+## Why Gemini and not a local model (Ollama)?
+Student laptops often cannot run a capable model fast enough, the Gemini free tier needs no payment card, and Gemini's JSON mode makes the score and feedback reliable.
+The trade-offs: it needs internet, the free tier has rate limits, and free-tier prompts may be used by Google to improve its products.
+An offline Ollama option is listed as future work.
+
+## Run it
+1. Get a free API key: https://aistudio.google.com/apikey
+2. Create a virtual environment and install dependencies:
    ```
    python -m venv venv
-   venv\Scripts\activate
-   source venv/bin/activate
+   venv\Scripts\activate          # Windows
+   source venv/bin/activate       # macOS / Linux
    pip install -r requirements.txt
    ```
-3. Copy `.env.example` to a new file named `.env` and paste your key:
+3. Copy `.env.example` to `.env` and paste your key:
    ```
    GEMINI_API_KEY=your_key_here
    ```
-4. Start the app:
+4. Start the app and open http://127.0.0.1:5000
    ```
    python app.py
    ```
-5. Open http://127.0.0.1:5000 in your browser.
+   In VS Code you can also press F5 (launch configuration included).
 
-In VS Code you can also press **F5** (a launch config is included).
+### Optional settings (.env)
+| Variable | Default | Meaning |
+|---|---|---|
+| `GEMINI_API_KEY` | none | Your key (required) |
+| `GEMINI_MODEL` | auto | Model to try first |
+| `GEMINI_TIMEOUT` | 25 | Read timeout in seconds |
+| `GEMINI_BASE` | `https://generativelanguage.googleapis.com/v1beta` | API base URL |
 
 ## Troubleshooting
-- Run `python check_connection.py` first. It shows your key status and which Gemini models work.
-- "API key missing / invalid": check `.env` is next to `app.py`, has no quotes or spaces, then restart.
-- "Free-tier limit reached": wait a minute and retry (free tier has per-minute/day limits).
-- "Gemini too slow / cannot reach": try a mobile hotspot (college Wi-Fi may block it), turn off VPN/proxy.
-- Model names change often; the app picks a working Flash model automatically.
+- Run `python check_connection.py` first. It shows whether the key is found, whether Google can be reached and which models answer.
+- "API key missing / invalid": `.env` must sit next to `app.py`, with no quotes or spaces; restart after editing.
+- "Free-tier limit reached": wait a minute and try again.
+- "Gemini too slow / cannot reach": try a mobile hotspot (college Wi-Fi may block it) and turn off VPN or proxy.
 
-## Measuring quality (for the research paper)
-`python evaluate_system.py` sends 9 author-written answers (good/average/poor) 3 times each and prints
-validity, mean scores, score spread and response time. Results are saved to `evaluation_results.csv`.
+## Measure feedback quality
+```
+python evaluate_system.py        # 3 repeats, 27 calls
+python evaluate_system.py 5      # 5 repeats
+```
+Prints valid-reply rate, mean score for good / average / poor answers, score spread, ordering and response time, and saves `evaluation_results.csv`.
+Details: [docs/evaluation.md](docs/evaluation.md).
+
+**Run on 20 December 2026:** 27/27 valid replies; mean scores 9.33 (good), 5.33 (average), 1.56 (poor); ordering correct for 3/3 questions; score spread 0.05; mean 1.4 s per evaluation.
 
 ## Project structure
 ```
-app.py                Flask server + Gemini API calls
-templates/index.html  Page layout and footer
-static/style.css      Styling
-static/app.js         Interview flow (frontend logic)
+app.py                Flask server, prompts, Gemini calls, model discovery and fallback
+templates/index.html  Page layout
+static/app.js         Interview flow in the browser
+static/style.css      Styling (light and dark)
+check_connection.py   Diagnoses key, network and model problems
+evaluate_system.py    Measures feedback validity, separation, consistency and speed
 requirements.txt      Dependencies
-.env.example          API key template (copy to .env)
-check_connection.py   Diagnoses connection / API key / model problems
-evaluate_system.py    Measures feedback quality and consistency
+.env.example          Key template (copy to .env)
+docs/                 Paper, report, architecture, API and evaluation notes
 ```
 
-## Privacy note
-On Google's free tier, prompts may be used to improve Google products. Do not enter confidential information.
-
 ## Limitations
-- Requires internet and a free API key; free tier has rate limits.
-- AI scores are a practice aid, not a real evaluation.
-- No data is stored; each session starts fresh.
+- Needs internet and a free API key; the free tier has per-minute and per-day limits.
+- Typed answers only; speech and body language are not assessed.
+- AI scores are a practice aid, not a real assessment, and are not yet checked against human interviewers.
+- Do not enter confidential information.
+
+## Future scope
+Voice answers, an offline Ollama option, resume-based and company-specific questions, follow-up questions,
+progress tracking across sessions, rubric-based scoring, and validation against faculty ratings.
