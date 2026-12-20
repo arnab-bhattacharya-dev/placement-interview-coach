@@ -15,7 +15,7 @@ what to improve and a model answer. End the session to see your average score.
 | Architecture | [docs/architecture.md](docs/architecture.md) |
 | API reference | [docs/api.md](docs/api.md) |
 | Evaluation method | [docs/evaluation.md](docs/evaluation.md) |
-| Demo video | YouTube link: _add after upload_ |
+| Demo video | [YouTube](https://youtu.be/u3nGWpyWuAs) |
 
 ## Problem
 Many students preparing for placements cannot get mock interviews or one-to-one coaching.
